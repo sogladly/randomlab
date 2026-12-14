@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="Интерактивный школьный исследовательский сайт о случайности: эксперименты с монетой, генерация чисел, сравнение генераторов, закон больших чисел и критерий хи-квадрат Пирсона.">
+<title>RandomLab — Случайность или закономерность?</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+--bg:#0e1118;--surf:#151a25;--surf2:#1c2332;--rule:#2a3347;--ink:#e8ebf2;--mute:#8f9ab3;--blue:#5fb3ff;--vio:#a58bff;--ok:#4ade80;--warn:#f5b84b;--bad:#ff7a94;
+--serif:Georgia,"Iowan Old Style","Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);position:relative}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+.text{max-width:70ch}
+section{padding:64px 0;border-top:1px solid var(--rule);scroll-margin-top:60px}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.05;max-width:14ch}
+h2{font-size:32px;margin-bottom:10px}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+h4{font-size:14px;margin:18px 0 6px;color:var(--mute);font-weight:600}
+p{margin:6px 0}
+.mute{color:var(--mute)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(14,17,24,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.navin{display:flex;align-items:center;gap:20px;height:52px;overflow-x:auto;scrollbar-width:none}
+.navin::-webkit-scrollbar{display:none}
+.mark{font-family:var(--serif);font-size:19px;white-space:nowrap;margin-right:8px}
+nav a{color:var(--mute);text-decoration:none;font-size:14px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--vio);outline-offset:2px}
+.hero{padding:88px 0 72px;border-top:0}
+.hero p.lead{font-size:19px;max-width:58ch;color:var(--mute);margin-top:18px}
+.go{display:inline-block;margin-top:26px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero>.wrap>*{animation:rise .6s ease both}
+.hero>.wrap>*:nth-child(2){animation-delay:.08s}.hero>.wrap>*:nth-child(3){animation-delay:.16s}.hero>.wrap>*:nth-child(4){animation-delay:.24s}
+.cols{display:grid;gap:34px 48px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:30px}
+.cols>div{border-top:1px solid var(--rule);padding-top:14px}
+.defs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:48px}
+.defs>div{border-top:1px solid var(--rule);padding:14px 0 18px}
+.fx{font-family:var(--serif);background:var(--surf);border-left:2px solid var(--vio);padding:9px 14px;margin:10px 0;overflow-x:auto;font-size:17px;white-space:nowrap}
+.btn{display:inline-block;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;background:var(--blue);color:#0b1220;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--rule)}
+.btn.sm{padding:5px 10px;font-size:13px;font-weight:500}
+.mod{background:var(--surf);border-left:3px solid var(--blue);border-radius:4px;padding:20px;margin:22px 0}
+.mod.b{border-left-color:var(--vio)}
+.mod.c{border-left-color:var(--ok)}
+.form{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;margin:12px 0 4px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);flex:1 1 130px}
+input,select,textarea{background:var(--surf2);color:var(--ink);border:1px solid var(--rule);border-radius:7px;padding:9px 10px;font:inherit;width:100%}
+textarea{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wide{overflow-x:auto}
+.stats{display:flex;flex-wrap:wrap;margin:14px 0;border-top:1px solid var(--rule)}
+.stats div{flex:1 1 140px;padding:12px 14px 0 0}
+.stats b{display:block;font:400 28px/1.2 var(--serif);font-variant-numeric:tabular-nums}
+.verdict{border-radius:6px;padding:10px 12px;margin:12px 0;font-size:14px}
+.v-ok{color:var(--ok)}.v-bad{color:var(--bad)}.v-warn{color:var(--warn)}
+.verdict.v-ok{background:rgba(74,222,128,.1)}.verdict.v-bad{background:rgba(255,122,148,.1)}.verdict.v-warn{background:rgba(245,184,75,.1)}
+svg{width:100%;height:auto;display:block;max-width:620px;margin:6px 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:6px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.fresh{animation:rise .45s ease both}
+.err{color:var(--bad);font-size:14px}
+.tag-mode{display:inline-block;border:1px solid var(--warn);color:var(--warn);border-radius:6px;padding:2px 8px;font-size:13px;margin-bottom:8px}
+.coin-btns{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.coin-btn{font-size:20px;padding:16px 24px;min-width:150px}
+.log{max-height:280px;overflow:auto;background:var(--surf2);border-radius:6px;padding:4px 12px;font-size:14px}
+.logrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+footer{padding:28px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid var(--rule)}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap navin"><span class="mark">RandomLab</span><a href="#home">Главная</a><a href="#theory">Теория</a><a href="#research">Эксперименты</a><a href="#lab">Лаборатория</a><a href="#analytics">Аналитика</a><a href="#results">Результаты</a><a href="#conclusion">Заключение</a></div></nav>
+
+<section id="home" class="hero"><div class="wrap">
+<p class="mute">RandomLab · Школьный исследовательский проект №15</p>
+<h1>Случайность или закономерность?</h1>
+<p class="lead">Исследование в одном интерфейсе: теория, эксперименты с монетой и генераторами, статистические расчёты, графики и выводы. Всё рассчитывается в вашем браузере при каждом запуске.</p>
+<a class="btn go" href="#lab">Перейти в лабораторию</a>
+<div class="cols">
+<div><h3>Цель</h3><p>Выяснить, как проявляется случайность в многократно повторяемых испытаниях, и насколько близки генераторы к идеальной равномерности.</p>
+<h3>Задачи</h3><p>Изучить относительную частоту и закон больших чисел. Провести эксперименты с монетой и числами. Сравнить генераторы и проверить их критерием χ². Сформулировать выводы и их ограничения.</p></div>
+<div><h3>Проблема</h3><p>Один бросок монеты непредсказуем, но при тысячах бросков проявляется устойчивая закономерность. Где проходит граница между случайностью и закономерностью и можно ли её проверить?</p></div>
+</div>
+</div></section>
+
+<section id="theory"><div class="wrap">
+<h2>Теория</h2>
+<p class="mute text">Формулы записаны обычным шрифтом, без внешних библиотек, поэтому одинаково отображаются на любом устройстве.</p>
+<div class="defs">
+<div><h3>Случайность</h3><p class="text">Исход одного испытания нельзя предсказать заранее, но при многократном повторении проявляется устойчивая статистическая закономерность. Случайность и закономерность описывают разные уровни наблюдения.</p></div>
+<div><h3>Вероятность</h3><p>Для равновозможных исходов:</p><div class="fx">P(A) = m / n</div><p class="mute">m — благоприятные исходы, n — все исходы.</p></div>
+<div><h3>Относительная частота</h3><p>Если событие произошло m раз в n испытаниях:</p><div class="fx">W(A) = m / n</div><p class="mute">Частота меняется от серии к серии, но при росте n стабилизируется.</p></div>
+<div><h3>Закон больших чисел</h3><p>При росте числа испытаний относительная частота приближается к вероятности:</p><div class="fx">P(|m/n − p| &lt; ε) → 1 при n → ∞</div></div>
+<div><h3>Математическое ожидание</h3><p>Среднее значение величины X с вероятностями p<sub>i</sub>:</p><div class="fx">E(X) = Σ x<sub>i</sub> p<sub>i</sub></div><p>Для монеты (орёл = 1, решка = 0): E(X) = 0,5.</p></div>
+<div><h3>Дисперсия и σ</h3><p>Разброс значений вокруг среднего:</p><div class="fx">D(X) = Σ (x<sub>i</sub> − E(X))² p<sub>i</sub>, σ = √D</div><p>Для монеты D = p(1 − p) = 0,25.</p></div>
+<div><h3>Критерий χ² Пирсона</h3><p>Сравнивает наблюдаемые частоты m<sub>i</sub> с ожидаемыми np<sub>i</sub>:</p><div class="fx">χ² = Σ (m<sub>i</sub> − np<sub>i</sub>)² / np<sub>i</sub>, df = k − 1</div><p class="mute">Применяется, если каждая ожидаемая частота не меньше 5.</p></div>
+<div><h3>Псевдослучайные числа</h3><p>Компьютер выдаёт детерминированные числа: по начальному значению seed алгоритм строит последовательность, статистически похожую на случайную. Пример — линейный конгруэнтный генератор:</p><div class="fx">x<sub>n+1</sub> = (a·x<sub>n</sub> + c) mod m</div><p class="mute">Один и тот же seed всегда даёт одну и ту же последовательность. Криптографические генераторы устроены сложнее, но тоже не доказывают «истинной» случайности.</p></div>
+<div><h3>Случайный эксперимент и событие</h3><p>Случайный эксперимент — действие, результат которого заранее не известен, но набор возможных исходов известен (бросок монеты: орёл или решка). Случайное событие — любой исход или группа исходов, например «выпал орёл».</p></div>
+<div><h3>Физический эксперимент и модель</h3><p>Физический эксперимент — реальные броски настоящей монеты: результат даёт сам мир. Компьютерная модель — программа, имитирующая бросок. Её результаты зависят от алгоритма и начального значения, поэтому модель не заменяет реальный эксперимент и хранится отдельно.</p></div>
+<div><h3>Истинная случайность и псевдослучайность</h3><p>Истинная случайность берётся из физических процессов, например из шума электроники. Псевдослучайная последовательность вычисляется по формуле и лишь выглядит случайной. Статистические тесты могут выявить часть недостатков, но не доказывают отсутствие закономерности.</p></div>
+</div>
+</div></section>
+
+<section id="research"><div class="wrap">
+<h2>Эксперименты</h2>
+<p class="mute text">Гипотезы, методика и условия. Результаты здесь не подставляются: они появляются только после реальных запусков.</p>
+<div class="cols">
+<div><h3>Гипотезы</h3><p>H₁. С ростом n относительная частота орла приближается к 0,5.</p><p>H₂. Равномерный генератор даёт частоты, согласованные с 1/k, при достаточном n.</p><p>H₃. При одинаковом seed LCG воспроизводит последовательность; Math.random и crypto — нет.</p></div>
+<div><h3>Методика и условия</h3><p>Данные получаются запуском в браузере. Уровень значимости α = 0,05. n — от 1 до 1 000 000, значений в генераторе не больше 100. χ² применяется только при ожидаемых частотах не меньше 5. Выводы делаются по совокупности запусков, а не по одному.</p></div>
+<div><h3>Сравнение и анализ</h3><p>Запуски попадают в раздел «Результаты», их сравнение — в «Аналитику». Итоговые выводы — в «Заключение».</p></div>
+</div>
+</div></section>
+
+<section id="lab"><div class="wrap">
+<h2>Лаборатория</h2>
+<p class="mute text">Каждый запуск — реальный расчёт. Результаты сохраняются в историю.</p>
+
+<div class="mod" id="modP"><span class="tag-mode">Тип эксперимента: реальные броски монеты, ввод вручную</span><h3>Модуль P. Физический эксперимент</h3><p class="mute text">Вы бросаете настоящую монету и записываете каждый результат кнопкой. Программа ничего не генерирует. Эти данные хранятся отдельно от компьютерных серий.</p><div class="form"><label>Планируемое число бросков (1–100 000)<input id="pPlan" type="number" value="50" min="1" max="100000"></label><label>Название серии<input id="pName" type="text" value="Серия 1" maxlength="40"></label></div><div class="coin-btns"><button class="btn coin-btn" data-toss="Орёл">Орёл</button><button class="btn ghost coin-btn" data-toss="Решка">Решка</button></div><div class="form"><button class="btn ghost sm" id="pUndo">Отменить последнее действие</button><button class="btn ghost sm" id="pReset">Сбросить серию</button><button class="btn sm" id="pSave">Сохранить серию</button></div><p id="pMsg" class="mute"></p><div id="pOut"></div></div>
+<div class="mod"><span class="tag-mode">Компьютерная модель: это не реальный бросок</span><h3>Модуль A. Имитация монеты (компьютер)</h3><p class="mute text">Имитация честной монеты, P(орёл) = 0,5. Смотрим, как относительная частота сходится к теории.</p>
+<div class="form"><label>Число бросков n (1–1 000 000)<input id="coinN" type="number" value="1000" min="1" max="1000000"></label><button class="btn" id="coinBtn">Бросить монету n раз</button></div>
+<div id="coinOut"></div></div>
+
+<div class="mod b"><h3>Модуль B. Генератор случайных чисел</h3><p class="mute text">Целые числа от a до b включительно. Проверяем равномерность по χ².</p>
+<div class="form">
+<label>a<input id="uA" type="number" value="1"></label>
+<label>b (вариантов не больше 100)<input id="uB" type="number" value="6"></label>
+<label>n (1–1 000 000)<input id="uN" type="number" value="6000"></label>
+<label>Генератор<select id="uGen"><option value="math">Math.random</option><option value="crypto">crypto.getRandomValues</option><option value="lcg">LCG с seed</option></select></label>
+<label>seed (0–4 294 967 295)<input id="uSeed" type="number" value="42"></label>
+<button class="btn" id="uBtn">Сгенерировать</button></div>
+<div id="uOut"></div></div>
+
+<div class="mod c"><h3>Модуль C. Сравнение генераторов</h3><p class="mute text">Одни и те же параметры для трёх источников. Math.random — стандартный PRNG браузера (аналог Python random). crypto.getRandomValues — криптографический генератор ОС (аналог Python secrets). LCG — учебный генератор с seed. Криптографическая стойкость не доказывает истинной случайности.</p>
+<div class="form">
+<label>a<input id="cA" type="number" value="0"></label>
+<label>b<input id="cB" type="number" value="9"></label>
+<label>n (1–1 000 000)<input id="cN" type="number" value="10000"></label>
+<label>seed для LCG<input id="cSeed" type="number" value="42"></label>
+<button class="btn" id="cBtn">Сравнить три генератора</button></div>
+<div id="cOut"></div></div>
+</div></section>
+
+<section id="analytics"><div class="wrap">
+<h2>Аналитика</h2>
+<p class="mute text">Сводка по всем запускам и сравнение результатов тестов.</p>
+<div id="physCmp"></div>
+<div id="analyticsOut"></div>
+<div class="cols">
+<div><h3>Как читать p-value</h3><p>p-value — вероятность получить отклонение не меньше наблюдённого, если генератор честный. При p ≥ 0,05 расхождения согласуются со случайностью; при p &lt; 0,05 расхождение статистически значимо, но это не доказательство.</p></div>
+<div><h3>Ограничения</h3><p>Один запуск — слабый аргумент. Короткие серии и ожидаемые частоты меньше 5 делают χ² ненадёжным. Сравнивайте серии с одинаковыми параметрами.</p></div>
+</div>
+</div></section>
+
+<section id="results"><div class="wrap">
+<h2>Результаты</h2>
+<p class="mute text">История запусков, CSV и текстовый отчёт. Текст можно выделить и скопировать.</p>
+<div id="resultsOut"></div>
+<div class="mod"><h3>Загрузка сохранённой копии</h3><p class="mute text">Загрузите JSON, скачанный ранее, например на другом компьютере. Файл проверяется: при ошибке ничего не меняется, совпадающие записи пропускаются.</p><button class="btn ghost sm" data-imp>Загрузить JSON-копию</button> <span id="impMsg" class="mute"></span><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+</div></section>
+
+<section id="conclusion"><div class="wrap">
+<h2>Заключение</h2>
+<div class="cols">
+<div><p>Закон больших чисел объясняет, почему относительная частота стабилизируется, но не превращает случайный ряд в закономерный. Короткие серии могут выглядеть «неравномерными» без всякой причины.</p></div>
+<div><p>Критерий χ² проверяет согласие с заданным распределением, а не случайность в широком смысле. При α = 0,05 честный генератор иногда даёт «значимый» результат, поэтому один тест не даёт окончательного вывода.</p></div>
+<div><p>Высокая криптографическая стойкость означает трудность предсказания, но не доказывает истинной случайности. Генератор с известным seed полностью детерминирован.</p></div>
+</div>
+<div id="concDyn" style="margin-top:28px"></div>
+</div></section>
+
+<footer><div class="wrap">RandomLab · Школьный исследовательский проект №15 «Случайность или закономерность?»</div></footer>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const C={blue:'#5fb3ff',vio:'#a58bff',ok:'#4ade80',warn:'#f5b84b',grid:'#2a3347',mute:'#8f9ab3'};
+const PAL=[C.blue,C.vio,C.ok];
+const MODULE_NAME={coin:'Модуль A: компьютерная модель монеты',uniform:'Модуль B: генератор чисел',compare:'Модуль C: сравнение'};
+const GEN_NAME={math:'Math.random (PRNG)',crypto:'crypto.getRandomValues (CSPRNG)',lcg:'LCG с seed'};
+const HAS_CRYPTO=!!(globalThis.crypto&&crypto.getRandomValues);
+const fmt=(x,d=4)=>Number(x).toFixed(d).replace('.',',');
+const fmtP=p=>p<0.0001?'< 0,0001':fmt(p,4);
+const num=(x,d)=>Number(x).toFixed(d).replace('.',',');
+const sum=a=>a.reduce((s,x)=>s+x,0);
+
+/* ===== МАТЕМАТИКА (без DOM) ===== */
+const MATH=(()=>{
+  const lnGamma=x=>{
+    const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];
+    let y=x,t=x+5.5; t-=(x+0.5)*Math.log(t);
+    let s=1.000000000190015;
+    for(const k of c) s+=k/(++y);
+    return -t+Math.log(2.5066282746310005*s/x);
+  };
+  // Верхний регуляризованный гамма-интеграл Q(a,x). p-value χ² = Q(df/2, χ²/2)
+  const gammaQ=(a,x)=>{
+    if(x<=0) return 1;
+    const pre=Math.exp(-x+a*Math.log(x)-lnGamma(a));
+    if(x<a+1){
+      let ap=a,del=1/a,s=del;
+      for(let i=0;i<1000;i++){ ap++; del*=x/ap; s+=del; if(Math.abs(del)<Math.abs(s)*1e-14) break; }
+      return 1-s*pre;
+    }
+    const FP=1e-300; let b=x+1-a,c=1/FP,d=1/b,h=d;
+    for(let i=1;i<1000;i++){
+      const an=-i*(i-a); b+=2;
+      d=an*d+b; if(Math.abs(d)<FP) d=FP;
+      c=b+an/c; if(Math.abs(c)<FP) c=FP;
+      d=1/d; const del=d*c; h*=del;
+      if(Math.abs(del-1)<1e-14) break;
+    }
+    return pre*h;
+  };
+  const analyze=(counts,probs,values)=>{
+    const k=counts.length,n=sum(counts),E=probs.map(p=>n*p);
+    if(n===0){ // пустая выборка: статистики не считаются, NaN и Infinity не возвращаем
+      const mu0=sum(probs.map((p,i)=>p*values[i])), D0=sum(probs.map((p,i)=>p*(values[i]-mu0)**2));
+      return {n:0,k,chi2:0,df:k-1,valid:false,p:null,mu:mu0,D:D0,sigma:Math.sqrt(D0),m:0,s2:0,s:0,seMean:0,maxDev:0,empty:true};
+    }
+    let chi2=0,minE=Infinity;
+    counts.forEach((c,i)=>{ chi2+=(c-E[i])**2/E[i]; minE=Math.min(minE,E[i]); });
+    const mu=sum(probs.map((p,i)=>p*values[i]));
+    const D=sum(probs.map((p,i)=>p*(values[i]-mu)**2));
+    const m=sum(counts.map((c,i)=>c*values[i]))/n;
+    const sq=sum(counts.map((c,i)=>c*values[i]*values[i]));
+    const s2=n>1?Math.max(0,(sq-n*m*m)/(n-1)):0;
+    const maxDev=Math.max(...counts.map((c,i)=>Math.abs(c/n-probs[i])));
+    const df=k-1, valid=df>0&&minE>=5;
+    return {n,k,chi2,df,valid,p:valid?gammaQ(df/2,chi2/2):null,mu,D,sigma:Math.sqrt(D),m,s2,s:Math.sqrt(s2),seMean:Math.sqrt(s2/n),maxDev};
+  };
+  const verdict=r=>{
+    if(r.p===null) return {cls:'v-warn',short:'Нет данных для χ²',text:'χ²-критерий не применяется: ожидаемая частота меньше 5. Нужно больше испытаний.'};
+    if(r.p>=0.05) return {cls:'v-ok',short:'Согласуется с теорией',text:`H₀ не отвергается (p = ${fmtP(r.p)} ≥ 0,05): значимого отклонения от теории не обнаружено. Это не доказывает случайность генератора.`};
+    return {cls:'v-bad',short:'Расхождение',text:`H₀ отвергается (p = ${fmtP(r.p)} < 0,05): расхождение с теорией статистически значимо. Это не означает автоматически, что генератор плохой.`};
+  };
+  return {analyze,verdict,gammaQ};
+})();
+
+/* ===== ГЕНЕРАТОРЫ ===== */
+function makeGen(kind,seed){
+  if(kind==='crypto'){
+    const pool=new Uint32Array(4096); let pi=pool.length;
+    const rnd32=()=>{ if(pi>=pool.length){ crypto.getRandomValues(pool); pi=0; } return pool[pi++]; };
+    return k=>{ const lim=Math.floor(4294967296/k)*k; let x; do{ x=rnd32(); }while(x>=lim); return x%k; };
+  }
+  if(kind==='lcg'){
+    let s=seed>>>0;
+    return k=>{ s=(1664525*s+1013904223)%4294967296; return Math.floor(s/4294967296*k); };
+  }
+  return k=>Math.floor(Math.random()*k);
+}
+
+/* ===== ПРОВЕРКА РЕЗЕРВНОЙ КОПИИ JSON ===== */
+function validateBackup(d){
+  const errs=[];
+  if(!d||typeof d!=='object'||Array.isArray(d)) return {ok:false,errs:['Файл не похож на резервную копию RandomLab: ожидался объект JSON.']};
+  if(d.app!=='RandomLab') errs.push('В файле нет метки "app": "RandomLab".');
+  if(!Array.isArray(d.computerRuns)) errs.push('Поле computerRuns должно быть списком.');
+  if(!Array.isArray(d.physicalSeries)) errs.push('Поле physicalSeries должно быть списком.');
+  if(errs.length) return {ok:false,errs};
+  const isInt=x=>Number.isInteger(x)&&x>=0;
+  const safe=t=>typeof t==='string'&&t.length<=200&&!/[<>]/.test(t);
+  const MODS=['coin','uniform','compare'];
+  d.computerRuns.forEach((r,i)=>{
+    const tag=`Компьютерная серия №${i+1}`;
+    if(!r||typeof r!=='object'||!isInt(r.n)||!MODS.includes(r.module)||!safe(r.ts||'')||!Array.isArray(r.labels)||!Array.isArray(r.values)||!Array.isArray(r.probs)||!Array.isArray(r.series)||!r.series.length){ errs.push(`${tag}: нарушена структура.`); return; }
+    const k=r.probs.length;
+    if(!k||r.labels.length!==k||r.values.length!==k||!r.labels.every(safe)){ errs.push(`${tag}: список исходов не совпадает с вероятностями.`); return; }
+    if(Math.abs(sum(r.probs)-1)>1e-9){ errs.push(`${tag}: вероятности не в сумме дают 1.`); return; }
+    if(r.series.some(s=>!s||!safe(s.name)||!Array.isArray(s.counts)||s.counts.length!==k||!s.counts.every(isInt)||sum(s.counts)!==r.n)) errs.push(`${tag}: частоты не совпадают с n или числом исходов.`);
+  });
+  d.physicalSeries.forEach((s,i)=>{
+    const tag=`Физическая серия №${i+1}`;
+    if(!s||typeof s!=='object'||!safe(s.name)||!safe(s.ts||'')||!Array.isArray(s.tosses)||!s.tosses.length||!s.tosses.every(x=>x===0||x===1)) errs.push(`${tag}: броски должны быть 0 или 1, и их должно быть хотя бы одно.`);
+  });
+  return {ok:!errs.length,errs,runs:d.computerRuns,phys:d.physicalSeries};
+}
+
+/* ===== ХРАНИЛИЩЕ ИСТОРИИ ===== */
+const KEY='randomlab-runs-v1';
+const STATE={runs:[],nextId:1};
+function load(){ try{ const r=JSON.parse(localStorage.getItem(KEY)||'[]'); if(Array.isArray(r)){ STATE.runs=r; STATE.nextId=r.reduce((m,x)=>Math.max(m,x.id),0)+1; } }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(STATE.runs.slice(-300))); }catch(e){} }
+function pushRun(run){ run.id=STATE.nextId++; run.ts=new Date().toLocaleString('ru-RU'); STATE.runs.push(run); save(); renderAll(); return run; }
+
+/* ===== ВВОД ===== */
+const readInt=(id,min,max)=>{ const v=$(id).value.trim(); if(!/^-?\d+$/.test(v)) return null; const x=Number(v); return x>=min&&x<=max?x:null; };
+const rangeError=(a,b,n,seed)=>{
+  if(a===null||b===null||b<=a||b-a+1>100) return 'a и b — целые от −1000 до 1000, a < b, вариантов не больше 100.';
+  if(n===null) return 'n — целое число от 1 до 1 000 000.';
+  if(seed===null) return 'seed — целое число от 0 до 4 294 967 295.';
+  return null;
+};
+const showErr=(id,msg)=>{ $(id).innerHTML=`<p class="err">${msg}</p>`; };
+
+/* ===== ГРАФИКИ (SVG) ===== */
+function barChart(labels,series,expected,fy=v=>Math.round(v)){
+  const W=340,H=230,L=42,R=8,T=12,B=30,iw=W-L-R,ih=H-T-B;
+  const mx=Math.max(...series.flatMap(s=>s.vals),...(expected||[]),1);
+  const slot=iw/labels.length, bw=Math.max(1,slot*0.8/series.length);
+  let g='';
+  for(let i=0;i<=4;i++){
+    const y=T+ih-ih*i/4;
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${L-5}" y="${y+3}" text-anchor="end" font-size="10" fill="${C.mute}">${fy(mx*i/4)}</text>`;
+  }
+  series.forEach((s,si)=>s.vals.forEach((v,i)=>{
+    const h=ih*v/mx, x=L+slot*i+(slot-bw*series.length)/2+bw*si;
+    g+=`<rect x="${x.toFixed(2)}" y="${(T+ih-h).toFixed(2)}" width="${bw.toFixed(2)}" height="${h.toFixed(2)}" fill="${s.color}"><title>${labels[i]}: ${fy(v)}</title></rect>`;
+  }));
+  if(expected) g+=`<polyline fill="none" stroke="${C.warn}" stroke-width="1.6" stroke-dasharray="4 3" points="${expected.map((e,i)=>(L+slot*i+slot/2).toFixed(1)+','+(T+ih-ih*e/mx).toFixed(1)).join(' ')}"/>`;
+  const step=Math.ceil(labels.length/12);
+  labels.forEach((l,i)=>{ if(i%step===0) g+=`<text x="${(L+slot*i+slot/2).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="9" fill="${C.mute}">${l}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Гистограмма">${g}</svg>`;
+}
+function lineChart(xs,ys,ref){
+  const W=340,H=216,L=46,R=10,T=10,B=30,iw=W-L-R,ih=H-T-B;
+  const lo=Math.min(...ys,ref),hi=Math.max(...ys,ref),pad=(hi-lo)*0.12||0.01,y0=lo-pad,y1=hi+pad;
+  const x0=xs[0],x1=xs[xs.length-1];
+  const X=x=>L+(x1===x0?0:(x-x0)/(x1-x0)*iw), Y=y=>T+ih-(y-y0)/(y1-y0)*ih;
+  let g='';
+  for(let i=0;i<=4;i++){ const v=y0+(y1-y0)*i/4,y=Y(v).toFixed(1); g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${C.grid}"/><text x="${L-5}" y="${(+y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${C.mute}">${fmt(v,3)}</text>`; }
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" stroke="${C.warn}" stroke-dasharray="4 3"/>`;
+  g+=`<polyline fill="none" stroke="${C.blue}" stroke-width="1.8" points="${xs.map((x,i)=>X(x).toFixed(1)+','+Y(ys[i]).toFixed(1)).join(' ')}"/>`;
+  g+=`<text x="${L}" y="${H-8}" font-size="10" fill="${C.mute}">n = ${x0}</text><text x="${W-R}" y="${H-8}" text-anchor="end" font-size="10" fill="${C.mute}">n = ${x1}</text><text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="${C.warn}">теория = ${fmt(ref,2)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График сходимости">${g}</svg>`;
+}
+const legend=series=>`<div class="legend">${series.map((s,i)=>`<span><i class="dot" style="background:${PAL[i]}"></i>${s.name}</span>`).join('')}</div>`;
+
+/* ===== ТАБЛИЦЫ РЕЗУЛЬТАТОВ ===== */
+function freqTable(run,si){
+  const s=run.series[si], n=sum(s.counts);
+  if(run.labels.length>12) return '<p class="mute">Таблица скрыта: значений больше 12. Полные данные — в разделе «Результаты» (CSV).</p>';
+  return `<h4>Частоты</h4><div class="wide"><table><tr><th>Исход</th><th>Абс. частота</th><th>Отн. частота</th><th>Теор. вероятность</th><th>Ожидаемая частота</th></tr>${run.labels.map((L,i)=>`<tr><td>${L}</td><td class="num">${s.counts[i]}</td><td class="num">${fmt(s.counts[i]/n,4)}</td><td class="num">${fmt(run.probs[i],4)}</td><td class="num">${fmt(n*run.probs[i],1)}</td></tr>`).join('')}</table></div>`;
+}
+function analysisHTML(run,si){
+  const r=MATH.analyze(run.series[si].counts,run.probs,run.values), v=MATH.verdict(r);
+  const rows=[
+    ['Объём выборки n',r.n],
+    ['Мат. ожидание: теория μ / выборка x̄',`${fmt(r.mu,4)} / ${fmt(r.m,4)}`],
+    ['Дисперсия: теория D / выборка s²',`${fmt(r.D,4)} / ${fmt(r.s2,4)}`],
+    ['Станд. отклонение: теория σ / выборка s',`${fmt(r.sigma,4)} / ${fmt(r.s,4)}`],
+    ['Станд. ошибка среднего s/√n',fmt(r.seMean,5)],
+    ['Макс. отклонение частоты от теории',`${fmt(r.maxDev*100,2)} п.п.`],
+    [`χ² Пирсона (df = ${r.df})`,r.valid?fmt(r.chi2,3):'не применяется'],
+    ['p-value',r.p===null?'—':fmtP(r.p)]
+  ];
+  return `<h4>Математическая аналитика</h4><p class="mute">H₀: распределение соответствует теоретическому; α = 0,05.</p><div class="wide"><table>${rows.map(([a,b])=>`<tr><td>${a}</td><td class="num">${b}</td></tr>`).join('')}</table></div><div class="verdict ${v.cls}">${v.text}</div><p class="mute">Как понимать p-value: p ≥ 0,05 не доказывает случайность генератора. Малая выборка может не выявить реальное отклонение, а при многих проверках часть «значимых» результатов появляется случайно.</p>`;
+}
+function compareTable(run){
+  let h='<div class="wide"><table><tr><th>Генератор</th><th>x̄</th><th>s</th><th>χ²</th><th>p</th><th>Макс. откл.</th></tr>';
+  run.series.forEach(s=>{
+    const r=MATH.analyze(s.counts,run.probs,run.values);
+    h+=`<tr><td>${s.name}</td><td class="num">${fmt(r.m,3)}</td><td class="num">${fmt(r.s,3)}</td><td class="num">${r.valid?fmt(r.chi2,2):'—'}</td><td class="num">${r.p===null?'—':fmtP(r.p)}</td><td class="num">${fmt(r.maxDev*100,2)} п.п.</td></tr>`;
+  });
+  return h+'</table></div>';
+}
+
+/* ===== ЗАПУСКИ ЭКСПЕРИМЕНТОВ ===== */
+function runCoin(){
+  const n=readInt('coinN',1,1e6);
+  if(n===null) return showErr('coinOut','Введите целое число от 1 до 1 000 000.');
+  let h=0; const step=Math.max(1,Math.floor(n/400)),xs=[],ys=[];
+  for(let k=1;k<=n;k++){
+    if(Math.random()<0.5) h++;
+    if(k%step===0||k===n){ xs.push(k); ys.push(h/k); }
+  }
+  const run=pushRun({module:'coin',n,labels:['Решка','Орёл'],values:[0,1],probs:[0.5,0.5],series:[{name:'Монета',counts:[n-h,h]}]});
+  const ph=h/n, se=Math.sqrt(0.25/n), z=(ph-0.5)/se;
+  $('coinOut').innerHTML=`<div class="fresh">
+    <div class="stats">
+      <div>Орёл<b>${h}</b><span class="mute">${fmt(ph*100,2)} %</span></div>
+      <div>Решка<b>${n-h}</b><span class="mute">${fmt((1-ph)*100,2)} %</span></div>
+      <div>Относительная частота орла<b>${fmt(ph,4)}</b><span class="mute">теория 0,5</span></div>
+    </div>
+    <h4>Гистограмма (пунктир — ожидаемые частоты)</h4>
+    ${barChart(run.labels,[{vals:run.series[0].counts,color:C.blue}],run.probs.map(p=>n*p))}
+    <h4>Сходимость относительной частоты орла</h4>
+    ${lineChart(xs,ys,0.5)}
+    <h4>Отклонение от теории</h4>
+    <div class="wide"><table>
+      <tr><td>W − 0,5</td><td class="num">${fmt((ph-0.5)*100,2)} п.п.</td></tr>
+      <tr><td>Стандартная ошибка √(pq / n)</td><td class="num">${fmt(se,5)}</td></tr>
+      <tr><td>z = (W − 0,5) / SE</td><td class="num">${fmt(z,3)}</td></tr>
+    </table></div>
+    ${freqTable(run,0)}${analysisHTML(run,0)}</div>`;
+}
+function runUniform(){
+  const a=readInt('uA',-1000,1000),b=readInt('uB',-1000,1000),n=readInt('uN',1,1e6),seed=readInt('uSeed',0,4294967295),kind=$('uGen').value;
+  const msg=rangeError(a,b,n,seed);
+  if(msg) return showErr('uOut',msg);
+  if(kind==='crypto'&&!HAS_CRYPTO) return showErr('uOut','Этот браузер не поддерживает crypto.getRandomValues.');
+  const k=b-a+1, values=Array.from({length:k},(_,i)=>a+i), probs=Array(k).fill(1/k), counts=Array(k).fill(0), gen=makeGen(kind,seed);
+  for(let i=0;i<n;i++) counts[gen(k)]++;
+  const run=pushRun({module:'uniform',n,gen:kind,seed,labels:values.map(String),values,probs,series:[{name:GEN_NAME[kind],counts}]});
+  $('uOut').innerHTML=`<div class="fresh"><p class="mute">Значений: ${k}. Ожидаемая частота каждого: n/k = ${fmt(n/k,1)}.</p>
+    <h4>Гистограмма (пунктир — ожидание n/k)</h4>
+    ${barChart(run.labels,[{vals:counts,color:C.blue}],probs.map(p=>n*p))}
+    ${freqTable(run,0)}${analysisHTML(run,0)}</div>`;
+}
+function runCompare(){
+  const a=readInt('cA',-1000,1000),b=readInt('cB',-1000,1000),n=readInt('cN',1,1e6),seed=readInt('cSeed',0,4294967295);
+  const msg=rangeError(a,b,n,seed);
+  if(msg) return showErr('cOut',msg);
+  if(!HAS_CRYPTO) return showErr('cOut','Этот браузер не поддерживает crypto.getRandomValues.');
+  const k=b-a+1, values=Array.from({length:k},(_,i)=>a+i), probs=Array(k).fill(1/k);
+  const series=['math','crypto','lcg'].map(kind=>{
+    const counts=Array(k).fill(0), gen=makeGen(kind,seed);
+    for(let i=0;i<n;i++) counts[gen(k)]++;
+    return {name:GEN_NAME[kind],counts};
+  });
+  const run=pushRun({module:'compare',n,seed,labels:values.map(String),values,probs,series});
+  $('cOut').innerHTML=`<div class="fresh">${legend(series)}
+    ${barChart(run.labels,series.map((s,i)=>({vals:s.counts,color:PAL[i]})),probs.map(p=>n*p))}
+    <h4>Статистики</h4>${compareTable(run)}
+    ${series.map(s=>`<p><b>${s.name}.</b> ${MATH.verdict(MATH.analyze(s.counts,probs,values)).text}</p>`).join('')}
+    <p class="mute">Теория для равномерного распределения: μ = ${fmt((a+b)/2,2)}, σ = ${fmt(Math.sqrt((k*k-1)/12),3)}. Одна серия не доказывает качество генератора: это проверка согласия с равномерностью.</p></div>`;
+}
+
+/* ===== ЭКСПОРТ ===== */
+function toCSV(run){
+  let out='Эксперимент;Серия;Исход;Значение;Абс. частота;Отн. частота;Теор. вероятность;Ожидаемая частота\n';
+  run.series.forEach(s=>{
+    const n=sum(s.counts);
+    run.labels.forEach((L,i)=>{
+      out+=[MODULE_NAME[run.module],s.name,L,run.values[i],s.counts[i],num(s.counts[i]/n,6),num(run.probs[i],6),num(n*run.probs[i],2)].join(';')+'\n';
+    });
+  });
+  return out;
+}
+function toReport(run){
+  let t=`Отчёт RandomLab, запуск #${run.id} (${run.ts})\nЭксперимент: ${MODULE_NAME[run.module]}\nОбъём выборки n = ${run.n}\n`;
+  if(run.gen) t+=`Генератор: ${GEN_NAME[run.gen]}${run.gen==='lcg'?', seed = '+run.seed:''}\n`;
+  run.series.forEach(s=>{
+    const r=MATH.analyze(s.counts,run.probs,run.values), v=MATH.verdict(r);
+    t+=`\n— ${s.name} —\n`
+      +`Среднее: выборочное ${num(r.m,4)}, теоретическое ${num(r.mu,4)}\n`
+      +`Дисперсия: выборочная ${num(r.s2,4)}, теоретическая ${num(r.D,4)}\n`
+      +`Станд. отклонение: s = ${num(r.s,4)}, σ = ${num(r.sigma,4)}\n`
+      +`Станд. ошибка среднего: ${num(r.seMean,5)}\n`
+      +`Макс. отклонение частоты от теории: ${num(r.maxDev*100,2)} п.п.\n`
+      +(r.valid?`χ² = ${num(r.chi2,3)}, df = ${r.df}, p = ${fmtP(r.p)}\n`:'χ² не применяется (ожидаемая частота меньше 5)\n')
+      +`Вывод: ${v.text}\n`;
+  });
+  return t+'\nОграничения: один запуск не доказывает случайность или её отсутствие. При α = 0,05 честный генератор иногда даёт «значимый» результат. Криптографическая стойкость не доказывает истинной случайности.\n';
+}
+
+/* ===== ОТРИСОВКА РАЗДЕЛОВ ===== */
+function renderAnalytics(){
+  const runs=STATE.runs, box=$('analyticsOut');
+  if(!runs.length){ box.innerHTML='<p class="mute">Пока нет запусков. Проведите эксперимент в лаборатории — сравнение появится здесь.</p>'; return; }
+  const pts=[], rows=[]; let okN=0, badN=0;
+  runs.forEach(run=>run.series.forEach((s,si)=>{
+    const r=MATH.analyze(s.counts,run.probs,run.values), v=MATH.verdict(r);
+    if(r.p!==null){ pts.push({label:'#'+run.id+(run.series.length>1?'.'+(si+1):''),p:r.p}); r.p>=0.05?okN++:badN++; }
+    rows.push(`<tr><td>#${run.id}</td><td>${MODULE_NAME[run.module]}${run.series.length>1?'<br><span class="mute">'+s.name+'</span>':''}</td><td class="num">${r.n}</td><td class="num">${fmt(r.maxDev*100,2)} п.п.</td><td class="num">${r.p===null?'—':fmtP(r.p)}</td><td class="${v.cls}">${v.short}</td></tr>`);
+  }));
+  box.innerHTML=`<div class="wide"><table><tr><th>№</th><th>Эксперимент</th><th>n</th><th>Макс. откл. частоты</th><th>p-value</th><th>Вывод</th></tr>${rows.join('')}</table></div>
+    ${pts.length?`<h4>Сравнение p-value (пунктир — порог 0,05)</h4>${barChart(pts.map(p=>p.label),[{vals:pts.map(p=>p.p),color:C.vio}],pts.map(()=>0.05),v=>fmt(v,2))}<p class="mute">Согласуются с теорией: ${okN}. Отклоняются: ${badN}.</p>`:''}`;
+}
+function renderResults(){
+  const runs=STATE.runs, box=$('resultsOut');
+  if(!runs.length){ box.innerHTML='<p class="mute">История пуста. Запустите эксперимент в лаборатории.</p>'; return; }
+  const rev=runs.slice().reverse();
+  box.innerHTML=`<div class="wide"><table><tr><th>№</th><th>Время</th><th>Эксперимент</th><th>n</th><th></th></tr>
+    ${rev.map(r=>`<tr><td>#${r.id}</td><td>${r.ts}</td><td>${MODULE_NAME[r.module]}</td><td class="num">${r.n}</td><td><button class="btn ghost sm" data-del="${r.id}">Удалить</button></td></tr>`).join('')}
+    </table></div>
+    <div class="form"><label>Запуск для экспорта<select id="resSel">${rev.map(r=>`<option value="${r.id}">#${r.id} — ${MODULE_NAME[r.module]}, n = ${r.n}</option>`).join('')}</select></label></div>
+    <h4>CSV (разделитель «;», десятичная запятая)</h4>
+    <textarea id="csvOut" rows="7" readonly></textarea>
+    <p><button class="btn ghost sm" data-copy="csvOut">Выделить и скопировать</button></p>
+    <h4>Отчёт</h4>
+    <textarea id="repOut" rows="12" readonly></textarea>
+    <p><button class="btn ghost sm" data-copy="repOut">Выделить и скопировать</button></p>
+    <p><button class="btn sm" data-dl="csv">Скачать CSV выбранного запуска</button> <button class="btn sm" data-dl="txt">Скачать TXT-отчёт</button> <button class="btn sm" data-dl="json">Скачать все данные (JSON)</button></p>
+    <p><button class="btn ghost sm" id="clearAll">Очистить историю</button></p>`;
+  renderExport();
+}
+function renderExport(){
+  const sel=$('resSel'); if(!sel) return;
+  const run=STATE.runs.find(r=>r.id===+sel.value); if(!run) return;
+  $('csvOut').value=toCSV(run); $('repOut').value=toReport(run);
+}
+function renderConclusion(){
+  const grp=(list,title,emptyTxt)=>{
+    if(!list.length) return `<p><b>${title}.</b> ${emptyTxt}</p>`;
+    const n=sum(list.map(r=>r.n)), tot=list.filter(r=>r.p!==null), ok=tot.filter(r=>r.p>=0.05).length, bad=tot.length-ok;
+    const head=`<p><b>${title}.</b> Серий: ${list.length}, бросков: ${n}.`;
+    if(!tot.length) return `${head} Выборка мала: χ² не применяется, пока ожидаемая частота меньше 5 (для монеты это меньше 10 бросков). Вывод делать рано.</p>`;
+    return `${head} Согласуются с теорией при α = 0,05: ${ok}; отклоняются: ${bad}. ${bad?'Значимое расхождение стоит перепроверить новыми сериями: при α = 0,05 честная монета иногда даёт «значимый» результат просто по случайности.':'Значимых отклонений не найдено. Это не доказывает честность монеты: один критерий даёт лишь оценку.'}</p>`;
+  };
+  const phys=PHYS.saved.map(sr=>physStats(sr.tosses).r).filter(Boolean);
+  const comp=STATE.runs.filter(r=>r.module==='coin').map(run=>MATH.analyze(run.series[0].counts,run.probs,run.values));
+  $('concDyn').innerHTML=grp(phys,'Реальные броски (физический эксперимент)','Реальных серий ещё нет, поэтому вывода о реальной монете нет.')
+    +grp(comp,'Компьютерная модель монеты','Компьютерных серий ещё нет.')
+    +'<p class="mute">Физические и компьютерные серии оцениваются отдельно: модель не заменяет реальный эксперимент.</p>';
+}
+function renderAll(){ renderAnalytics(); renderResults(); renderConclusion(); renderPhysical(); }
+
+/* ===== ФИЗИЧЕСКИЙ ЭКСПЕРИМЕНТ: реальные броски, ввод вручную, хранится отдельно ===== */
+const PKEY='randomlab-physical-v1';
+const PHYS={saved:[],cur:[],hist:[],dirty:false,armed:false};
+const CURKEY='randomlab-physical-current-v1';
+function loadPhys(){
+  try{ const r=JSON.parse(localStorage.getItem(PKEY)||'[]'); if(Array.isArray(r)) PHYS.saved=r; }catch(e){}
+  try{ const c=JSON.parse(localStorage.getItem(CURKEY)||'[]'); if(Array.isArray(c)&&c.every(x=>x===0||x===1)){ PHYS.cur=c; PHYS.dirty=c.length>0; } }catch(e){}
+}
+function savePhys(){ try{ localStorage.setItem(PKEY,JSON.stringify(PHYS.saved)); return true; }catch(e){ return false; } }
+function saveCur(){ try{ localStorage.setItem(CURKEY,JSON.stringify(PHYS.cur)); }catch(e){} }
+// Каждое действие записывается в журнал; «Отменить последнее действие» откатывает его
+function physAct(kind,i){
+  if(kind==='add'){ PHYS.cur.push(i); PHYS.hist.push({k:'add'}); }
+  else if(kind==='flip'){ PHYS.cur[i]=1-PHYS.cur[i]; PHYS.hist.push({k:'flip',i}); }
+  else { const v=PHYS.cur.splice(i,1)[0]; PHYS.hist.push({k:'del',i,v}); }
+  PHYS.dirty=true; saveCur(); renderPhysical();
+}
+function physUndo(){
+  const a=PHYS.hist.pop(); if(!a) return;
+  if(a.k==='add') PHYS.cur.pop();
+  else if(a.k==='flip') PHYS.cur[a.i]=1-PHYS.cur[a.i];
+  else PHYS.cur.splice(a.i,0,a.v);
+  PHYS.dirty=PHYS.cur.length>0; saveCur(); renderPhysical();
+}
+function physStats(t){
+  const n=t.length, h=sum(t);
+  return {n,h,t:n-h,ph:n?h/n:0,r:n?MATH.analyze([n-h,h],[0.5,0.5],[0,1]):null};
+}
+function physCSV(sr){
+  let out='Номер броска;Результат;Орёл (1 = да);Накопленная частота орла\n', c=0;
+  sr.tosses.forEach((x,i)=>{ c+=x; out+=[i+1,x?'Орёл':'Решка',x,num(c/(i+1),6)].join(';')+'\n'; });
+  return out;
+}
+function dl(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));
+  const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1000);
+}
+function exportSelected(kind){
+  if(kind==='json'){ dl('RandomLab-vse-dannye.json',JSON.stringify({app:'RandomLab',version:'2.0',exportedAt:new Date().toISOString(),computerRuns:STATE.runs,physicalSeries:PHYS.saved},null,2),'application/json;charset=utf-8'); return; }
+  const sel=$('resSel'), run=sel&&STATE.runs.find(r=>r.id===+sel.value);
+  if(!run) return;
+  if(kind==='csv') dl(`RandomLab-zapusk-${run.id}.csv`,'\ufeff'+toCSV(run),'text/csv;charset=utf-8');
+  if(kind==='txt') dl(`RandomLab-otchet-${run.id}.txt`,toReport(run),'text/plain;charset=utf-8');
+}
+function renderPhysical(){
+  const box=$('pOut'); if(!box) return;
+  PHYS.armed=false; $('pReset').textContent='Сбросить серию';
+  const warn=PHYS.dirty&&PHYS.cur.length?'<p class="verdict v-warn">Серия не сохранена как эксперимент. Черновик хранится на этом компьютере; нажмите «Сохранить серию», чтобы добавить её в историю.</p>':'';
+  const s=physStats(PHYS.cur), planned=readInt('pPlan',1,100000);
+  if(!s.n){ box.innerHTML='<p class="mute">Бросков пока нет. Бросьте монету и нажмите «Орёл» или «Решка»: результат запишется сразу.</p>'; renderPhysCmp(); return; }
+  let cum=0; const xs=[],ys=[],step=Math.max(1,Math.floor(s.n/400));
+  PHYS.cur.forEach((x,i)=>{ cum+=x; const k=i+1; if(k%step===0||k===s.n){ xs.push(k); ys.push(cum/k); } });
+  const r=s.r, v=MATH.verdict(r), se=Math.sqrt(0.25/s.n), z=(s.ph-0.5)/se;
+  box.innerHTML=`${warn}
+    <p class="mute">${planned===null?'Планируемое число бросков введено неверно.':`Выполнено ${s.n} из ${planned} запланированных.`}</p>
+    <div class="stats">
+      <div>Орёл<b>${s.h}</b><span class="mute">${fmt(s.h/s.n*100,2)} %</span></div>
+      <div>Решка<b>${s.t}</b><span class="mute">${fmt(s.t/s.n*100,2)} %</span></div>
+      <div>Всего бросков<b>${s.n}</b><span class="mute">n</span></div>
+      <div>Относительная частота орла<b>${fmt(s.ph,4)}</b><span class="mute">теория 0,5</span></div>
+    </div>
+    ${s.n>=2?`<h4>Накопленная относительная частота орла (пунктир — 0,5)</h4>${lineChart(xs,ys,0.5)}`:''}
+    <h4>Сравнение с теорией</h4>
+    <div class="wide"><table>
+      <tr><td>Отклонение W − 0,5</td><td class="num">${fmt((s.ph-0.5)*100,2)} п.п.</td></tr>
+      <tr><td>Стандартная ошибка √(pq / n)</td><td class="num">${fmt(se,5)}</td></tr>
+      <tr><td>z = (W − 0,5) / SE</td><td class="num">${fmt(z,3)}</td></tr>
+      <tr><td>χ² (df = 1)</td><td class="num">${r.valid?fmt(r.chi2,3):'не применяется'}</td></tr>
+      <tr><td>p-value</td><td class="num">${r.p===null?'—':fmtP(r.p)}</td></tr>
+    </table></div>
+    <div class="verdict ${v.cls}">${v.text}</div>
+    <p class="mute">Частота не обязана монотонно приближаться к 0,5 и не обязана стать ровно 0,5: случайные отклонения неизбежны, а при малом n они велики. Закон больших чисел говорит о приближении при росте n.</p>
+    <h4>Журнал бросков</h4>
+    <div class="log">${PHYS.cur.map((x,i)=>`<div class="logrow"><span>${i+1}. ${x?'Орёл':'Решка'}</span><span><button class="btn ghost sm" data-pflip="${i}">Исправить</button> <button class="btn ghost sm" data-pdel="${i}">Удалить</button></span></div>`).join('')}</div>`;
+  renderPhysCmp();
+}
+function renderPhysCmp(){
+  const box=$('physCmp'); if(!box) return;
+  const rows=PHYS.saved.map(sr=>{
+    const s=physStats(sr.tosses);
+    return `<tr><td>Физические броски</td><td>${sr.name}<br><span class="mute">${sr.ts}</span></td><td class="num">${s.n}</td><td class="num">${s.h}</td><td class="num">${s.t}</td><td class="num">${fmt(s.ph,4)}</td><td class="num">${fmt((s.ph-0.5)*100,2)} п.п.</td><td class="num">${s.r&&s.r.p!==null?fmtP(s.r.p):'—'}</td><td><button class="btn ghost sm" data-pcsv="${sr.id}">CSV</button></td></tr>`;
+  }).concat(STATE.runs.filter(r=>r.module==='coin').map(run=>{
+    const c=run.series[0].counts, n=run.n, r=MATH.analyze(c,run.probs,run.values), ph=c[1]/n;
+    return `<tr><td>Имитация (Math.random)</td><td>#${run.id}</td><td class="num">${n}</td><td class="num">${c[1]}</td><td class="num">${c[0]}</td><td class="num">${fmt(ph,4)}</td><td class="num">${fmt((ph-0.5)*100,2)} п.п.</td><td class="num">${r.p===null?'—':fmtP(r.p)}</td><td></td></tr>`;
+  }));
+  box.innerHTML=`<div class="mod"><h3>Физические и компьютерные серии</h3>
+    <p class="mute text">Реальные броски и имитация хранятся отдельно, здесь они стоят рядом. Для сравнения нужна хотя бы одна сохранённая физическая серия.</p>
+    ${PHYS.saved.length?'':'<p class="verdict v-warn">Физическая серия ещё не сохранена: данных о реальных бросках нет.</p>'}
+    ${rows.length?`<div class="wide"><table><tr><th>Тип</th><th>Серия</th><th>n</th><th>Орёл</th><th>Решка</th><th>W</th><th>Отклонение</th><th>p-value</th><th></th></tr>${rows.join('')}</table></div>`:'<p class="mute">Компьютерных серий монеты ещё нет.</p>'}
+  </div>`;
+}
+loadPhys();
+$('pUndo').onclick=physUndo;
+$('pReset').onclick=()=>{
+  if(!PHYS.cur.length) return;
+  if(!PHYS.armed){ PHYS.armed=true; $('pReset').textContent='Нажмите ещё раз, чтобы сбросить'; return; }
+  PHYS.cur=[]; PHYS.hist=[]; PHYS.dirty=false; saveCur(); renderPhysical();
+};
+$('pSave').onclick=()=>{
+  if(!physStats(PHYS.cur).n){ $('pMsg').className='err'; $('pMsg').textContent='Серия пуста: сначала запишите хотя бы один бросок.'; return; }
+  const name=$('pName').value.trim().slice(0,40)||'Серия';
+  PHYS.saved.push({id:Date.now(),name,ts:new Date().toLocaleString('ru-RU'),planned:readInt('pPlan',1,100000),tosses:PHYS.cur.slice()});
+  const ok=savePhys();
+  $('pMsg').className=ok?'mute':'err';
+  $('pMsg').textContent=ok?'Серия сохранена в историю физических экспериментов.':'Браузер не разрешил сохранение. Скачайте CSV из раздела «Аналитика».';
+  if(ok){ PHYS.dirty=false; PHYS.cur=[]; PHYS.hist=[]; saveCur(); renderPhysical(); }
+  renderPhysCmp();
+};
+window.addEventListener('beforeunload',e=>{ if(PHYS.dirty&&PHYS.cur.length){ e.preventDefault(); e.returnValue=''; } });
+document.addEventListener('click',e=>{
+  const q=sel=>e.target.closest(sel);
+  let el=q('[data-toss]');
+  if(el){ physAct('add',el.dataset.toss==='Орёл'?1:0); return; }
+  el=q('[data-pflip]');
+  if(el){ physAct('flip',+el.dataset.pflip); return; }
+  el=q('[data-pdel]');
+  if(el){ physAct('del',+el.dataset.pdel); return; }
+  el=q('[data-pcsv]');
+  if(el){ const sr=PHYS.saved.find(x=>x.id===+el.dataset.pcsv); if(sr) dl(`RandomLab-fizicheskie-${sr.id}.csv`,'\ufeff'+physCSV(sr),'text/csv;charset=utf-8'); return; }
+  el=q('[data-imp]');
+  if(el){ $('impFile').click(); return; }
+  el=q('[data-dl]');
+  if(el) exportSelected(el.dataset.dl);
+});
+
+/* ===== ИМПОРТ JSON ===== */
+function importFile(file){
+  if(!file) return;
+  const show=(txt,cls)=>{ const m=$('impMsg'); if(m){ m.className=cls; m.textContent=txt; } };
+  if(file.size>5e6) return show('Файл больше 5 МБ: это не резервная копия RandomLab.','err');
+  const fr=new FileReader();
+  fr.onerror=()=>show('Не удалось прочитать файл.','err');
+  fr.onload=()=>{
+    let d; try{ d=JSON.parse(fr.result); }catch(e){ return show('Импорт отменён: файл не является корректным JSON.','err'); }
+    const v=validateBackup(d);
+    if(!v.ok) return show('Импорт отменён, данные не изменены. '+v.errs.join(' '),'err');
+    const sig=r=>[r.ts,r.module,r.n,r.seed,r.gen,JSON.stringify(r.series)].join('|');
+    const have=new Set(STATE.runs.map(sig)); let addC=0, addP=0;
+    v.runs.forEach(r=>{ if(have.has(sig(r))) return; have.add(sig(r)); r.id=STATE.nextId++; STATE.runs.push(r); addC++; });
+    const psig=s=>[s.ts,s.name,s.tosses.join('')].join('|');
+    const haveP=new Set(PHYS.saved.map(psig));
+    v.phys.forEach(s=>{ if(haveP.has(psig(s))) return; haveP.add(psig(s)); s.id=Date.now()+addP; PHYS.saved.push(s); addP++; });
+    save(); savePhys(); renderAll();
+    show(`Импорт выполнен. Добавлено компьютерных запусков: ${addC}, физических серий: ${addP}. Совпадающие записи пропущены.`,'mute');
+  };
+  fr.readAsText(file,'utf-8');
+}
+
+/* ===== СОБЫТИЯ ===== */
+$('coinBtn').onclick=runCoin;
+$('uBtn').onclick=runUniform;
+$('cBtn').onclick=runCompare;
+document.addEventListener('click',e=>{
+  const del=e.target.closest('[data-del]'), cp=e.target.closest('[data-copy]'), clr=e.target.closest('#clearAll');
+  if(del){ const id=+del.dataset.del; STATE.runs=STATE.runs.filter(r=>r.id!==id); save(); renderAll(); }
+  else if(cp){ const el=$(cp.dataset.copy); el.select(); try{ document.execCommand('copy'); cp.textContent='Скопировано'; setTimeout(()=>{cp.textContent='Выделить и скопировать';},1500); }catch(_){} }
+  else if(clr){ if(clr.dataset.armed){ STATE.runs=[]; save(); renderAll(); } else { clr.dataset.armed='1'; clr.textContent='Нажмите ещё раз, чтобы очистить'; } }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='resSel') renderExport();
+  if(e.target.id==='impFile'){ importFile(e.target.files[0]); e.target.value=''; }
+});
+
+load();
+renderAll();
+})();
+</script>
+</body>
+</html>
